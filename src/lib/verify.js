@@ -129,13 +129,20 @@ export function valueInQuote(item) {
   if (!v) return false;
   if (q.includes(v)) return true;
   if (item.type === 'amount') {
-    const d = digitsOnly(item.value);
-    return d.length > 0 && digitsOnly(item.quote).includes(d);
+    // Compare as numbers against the amounts actually written in the quote ($64.00 is not $640.00).
+    const n = amountNumber(item.value);
+    if (n === null || Number.isNaN(n)) return false;
+    return findAmounts(item.quote).some((a) => amountNumber(a.text) === n);
   }
   if (item.type === 'deadline') {
-    // Every number in the value (day, year) must appear in the quote.
+    // The claimed date must be one of the dates written in the quote (day, month AND year).
+    const vd = findDates(item.value)[0];
+    const qd = findDates(item.quote);
+    if (vd) {
+      return qd.some((d) => normalise(d.text) === normalise(vd.text) || (vd.iso && d.iso === vd.iso));
+    }
     const nums = (item.value.match(/\d+/g) || []);
-    return nums.length > 0 && nums.every((n) => q.includes(n));
+    return nums.length > 0 && nums.every((x) => q.includes(x));
   }
   return item.type === 'action'; // actions are paraphrased; the quote check is what matters
 }

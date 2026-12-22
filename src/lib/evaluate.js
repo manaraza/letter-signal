@@ -7,6 +7,7 @@ import { draftBrief } from './llm.js';
 import { verifyBrief, findDates, findAmounts } from './verify.js';
 import { normalise, digitsOnly } from './text.js';
 import { EVAL_CASES, CONFLICT_CASES } from './evalset.js';
+import { runFaults } from './faults.js';
 
 const sameDate = (a, b) => normalise(a) === normalise(b) || normalise(a).includes(normalise(b)) || normalise(b).includes(normalise(a));
 const sameAmount = (a, b) => digitsOnly(a) && digitsOnly(a) === digitsOnly(b);
@@ -71,6 +72,7 @@ export async function runCase(id) {
     falseOmissions: brief.omissions.filter((o) =>
       !exp.deadlines.some((d) => sameDate(o.text, d)) && !exp.amounts.some((m) => sameAmount(o.text, m))).length,
     model: draft.model,
+    faults: runFaults(sources, draft),
   };
 }
 
