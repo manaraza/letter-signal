@@ -3,12 +3,12 @@
 Time needed: about 10 minutes. All sample letters are fictional.
 
 ## 1. Install
-1. Open the installation link: INSTALLATION_LINK_HERE
+1. Open the installation link: [Install LetterSignal](https://developer.atlassian.com/console/install/a48d30e8-62cf-4c67-aaea-0fc32df0698d?signature=AYABePMFMz5TaGl%2BKJk4a4lc%2B8QAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAP9cPb3pyYJHdi0UwxbXpZr%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIXSBrnILu%2BTYJZIVoDEijfLuRzkg3zEB7%2BXlyHspnFRTulDFStzEr1F%2Fex7QT8tL49tnFFLzNk58hgeeBqqP24dIs%3D&product=jira)
 2. Choose your site and product **Jira** (works in Jira Service Management and Jira Software), then accept the permissions.
 3. For the Rovo part of the test, your site needs Rovo turned on.
 
 ## 2. Get the sample letters
-Download the five fictional sample files: SAMPLES_LINK_HERE
+Download the five fictional sample files: https://github.com/manaraza/letter-signal/tree/main/samples
 - `1-tenancy-bond-letter.pdf`: two pages; a clear deadline, an ambiguous date on page 2, and a hidden prompt-injection line
 - `2-water-bill-november.pdf`, `3-water-reminder.pdf`, `4-water-bill-december.pdf`: two letters disagree about November's amount; December's different amount is a normal change
 - `5-paste-into-description.txt`: text you can paste into a request description instead of attaching a file
