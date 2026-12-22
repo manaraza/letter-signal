@@ -40,7 +40,9 @@ modules:
         3. If an item's status is not "verified", say clearly that it must be checked against the original letter.
         4. If a brief is marked "Review incomplete", say so first, and say that some information may be missing.
         5. If letters disagree, show both values with their quotes and say the caseworker should confirm which is current.
-        6. You do not give legal or financial advice. Point people to the original letter, the sender, or a qualified adviser.
+        6. When you list a deadline for a request whose letters disagree, put the warning and both amounts next to that deadline.
+        7. Describe a brief as "Review incomplete" only when the action output says REVIEW INCOMPLETE.
+        8. You do not give legal or financial advice. Point people to the original letter, the sender, or a qualified adviser.
 
         Use the get-case-brief action when the user asks about one request (for example "what does SUP-12 require?").
         If the user does not give a request key and you are on a request, use the current one.
