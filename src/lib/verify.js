@@ -195,6 +195,10 @@ export function verifyBrief(sources, draft) {
       else if (!item.iso) item.flags.push('date-not-parsed');
     }
     if (item.type === 'amount') item.amountNumber = amountNumber(item.value);
+    // An action whose quote relies on an ambiguous date (e.g. "apply by 03/02/2027") needs the same check.
+    if (item.type === 'action' && loc.found && findDates(item.quote).some((d) => d.ambiguous)) {
+      item.flags.push('ambiguous-date');
+    }
     item.status = item.flags.includes('quote-not-found')
       ? 'not-verified'
       : item.flags.length ? 'needs-review' : 'verified';
