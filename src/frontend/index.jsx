@@ -97,7 +97,8 @@ const App = () => {
         <Lozenge appearance={status.appearance} isBold>{status.label}</Lozenge>
         <Badge>{brief.counts.items}</Badge><Text>items</Text>
         <Badge appearance="added">{brief.counts.verified}</Badge><Text>verified</Text>
-        <Badge appearance="important">{brief.counts.needsReview}</Badge><Text>need review</Text>
+        <Badge appearance="important">{brief.items.filter((i) => i.status !== 'verified').length}</Badge><Text>need review</Text>
+        {brief.conflicts?.length > 0 && <><Badge appearance="important">{brief.conflicts.length}</Badge><Text>{brief.conflicts.length === 1 ? 'conflict' : 'conflicts'}</Text></>}
         <Badge>{brief.counts.omissions}</Badge><Text>not in brief</Text>
       </Inline>
 
@@ -141,7 +142,7 @@ const App = () => {
       )}
 
       {refs.length > 0 && (
-        <Text><Strong>Reference numbers: </Strong>{refs.map((r) => r.value).join(', ')}</Text>
+        <Text><Strong>Reference numbers: </Strong>{[...new Set(refs.map((r) => r.value.trim()))].join(', ')}</Text>
       )}
 
       <Heading size="small">Dates and amounts not in the brief</Heading>
