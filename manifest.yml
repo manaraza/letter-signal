@@ -9,6 +9,15 @@ modules:
       title: LetterSignal
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
 
+  # App page (Apps menu): upcoming deadlines across all cases + built-in evaluation.
+  jira:globalPage:
+    - key: letter-signal-global
+      resource: global
+      resolver:
+        function: resolver
+      render: native
+      title: LetterSignal
+
   # Atlassian-hosted LLM (Claude family). Keeps the app "Runs on Atlassian".
   llm:
     - key: letter-signal-llm
@@ -82,6 +91,8 @@ modules:
 resources:
   - key: main
     path: src/frontend/index.jsx
+  - key: global
+    path: src/frontend/global.jsx
 
 permissions:
   scopes:

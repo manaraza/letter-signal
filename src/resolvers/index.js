@@ -8,7 +8,8 @@ import Resolver from '@forge/resolver';
 import { getIssue, collectSources, addInternalComment, setDueDate } from '../lib/jira.js';
 import { draftBrief } from '../lib/llm.js';
 import { verifyBrief, findConflicts, earliestDeadline, normRef } from '../lib/verify.js';
-import { getBrief, saveBrief, addToIndex, updateReferenceIndex } from '../lib/store.js';
+import { getBrief, saveBrief, addToIndex, updateReferenceIndex, listIndexed } from '../lib/store.js';
+import { listCases, runCase, runConflictCase } from '../lib/evaluate.js';
 
 const resolver = new Resolver();
 
@@ -88,6 +89,35 @@ resolver.define('approve', async (req) => {
   brief.audit = [...(brief.audit || []), { at, by: req.context.accountId, event: 'approved', status: brief.status }].slice(-50);
   await saveBrief(issueKey, brief);
   return { ok: true, brief };
+});
+
+/** All deadlines across analysed requests, for the "Upcoming deadlines" tab. */
+resolver.define('listDeadlines', async () => {
+  const rows = [];
+  for (const key of await listIndexed()) {
+    const brief = await getBrief(key);
+    if (!brief) continue;
+    for (const i of brief.items.filter((x) => x.type === 'deadline')) {
+      rows.push({
+        issueKey: key, summary: brief.summary, value: i.value, iso: i.iso || null, status: i.status,
+        flags: i.flags || [], quote: i.quote, source: i.sourceLabel, page: i.page,
+        approved: Boolean(brief.approval), briefStatus: brief.status,
+      });
+    }
+  }
+  rows.sort((a, b) => (a.iso ? 0 : 1) - (b.iso ? 0 : 1) || String(a.iso).localeCompare(String(b.iso)));
+  return rows;
+});
+
+/** Evaluation: list cases, then run one case per call (keeps each call under the time limit). */
+resolver.define('evalList', async () => listCases());
+resolver.define('evalRun', async (req) => {
+  try { return { ok: true, result: await runCase(req.payload.id) }; }
+  catch (e) { console.error('eval failed', e); return { ok: false, error: e.message, id: req.payload.id }; }
+});
+resolver.define('evalConflict', async (req) => {
+  try { return { ok: true, result: await runConflictCase(req.payload.id) }; }
+  catch (e) { console.error('eval conflict failed', e); return { ok: false, error: e.message, id: req.payload.id }; }
 });
 
 export const handler = resolver.getDefinitions();
