@@ -76,7 +76,7 @@ resolver.define('approve', async (req) => {
   const at = new Date().toISOString();
   const due = earliestDeadline(brief.items);
   const lines = [
-    `LetterSignal brief approved by an adviser (${at.slice(0, 10)}). Status at approval: ${brief.status}.`,
+    `LetterSignal brief approved by an adviser (${at.replace('T', ' ').slice(0, 16)} UTC). Status at approval: ${brief.status}.`,
     ...brief.items
       .filter((i) => i.type !== 'reference')
       .map((i) => `[${i.status}] ${i.type}: ${i.value} | "${i.quote}" (${i.sourceLabel}, page ${i.page ?? '?'})`),

@@ -28,7 +28,7 @@ export async function getCaseBrief(payload) {
   const parts = [
     `LetterSignal brief for ${issueKey} (${brief.summary || ''}). Status: ${STATUS_TEXT[brief.status] || brief.status}.`,
     brief.reviewReasons.length ? '' : 'Review complete: all attached letters were read. Do NOT describe this brief as "review incomplete".',
-    brief.approval ? `Approved by an adviser on ${brief.approval.at.slice(0, 10)}.` : 'Not yet approved by an adviser.',
+    brief.approval ? `Approved by an adviser on ${brief.approval.at.replace('T', ' ').slice(0, 16)} UTC.` : 'Not yet approved by an adviser.',
     brief.reviewReasons.length ? `REVIEW INCOMPLETE, some information may be missing: ${brief.reviewReasons.join('; ')}` : '',
     'Items:',
     ...brief.items.map(itemLine),

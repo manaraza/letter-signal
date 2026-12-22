@@ -1,39 +1,26 @@
-# Forge Hello World
+# LetterSignal for Jira Service Management
 
-This project contains a Forge app written in Javascript that displays `Hello World!` in a Jira issue panel. 
+Turns clients' letters into verified action briefs. Every deadline and amount is backed by an exact quote, checked by code.
 
-See [developer.atlassian.com/platform/forge/](https://developer.atlassian.com/platform/forge) for documentation and tutorials explaining Forge.
+Built with Atlassian Forge for Codegeist 2026 (Apps for Business Teams, Best Agents). Runs on Atlassian.
 
-## Requirements
+## How it works
+1. **Read**: the request description and attached PDF and .txt letters, page by page (`src/lib/jira.js`).
+2. **Draft**: Forge LLM drafts deadlines, amounts, actions and references, each with a word-for-word quote (`src/lib/llm.js`).
+3. **Verify**: deterministic code checks every item (`src/lib/verify.js`): the quote exists and gives the page; the value is in its quote; ambiguous dates are flagged and never used as due dates; every date and amount in the letters is covered (omission check); letters that disagree on the same account and billing period are flagged; unreadable letters make the brief "Review incomplete".
+4. **Approve**: the adviser approves; an internal comment is added, the due date is set to the earliest verified deadline, and an audit record is kept (`src/resolvers/index.js`).
+5. **Ask**: a Rovo agent answers questions from verified briefs only (`src/rovo.js`).
+6. **Evaluate**: the app page runs fictional trap letters through the same pipeline and plants realistic AI mistakes to test the checks (`src/lib/evaluate.js`, `src/lib/faults.js`).
 
-See [Set up Forge](https://developer.atlassian.com/platform/forge/set-up-forge/) for instructions to get set up.
+## Try it
+See [TESTING.md](TESTING.md). Fictional sample letters are in [`samples/`](samples/).
 
-## Quick start
-
-- Modify your app frontend by editing the `src/frontend/index.jsx` file.
-
-- Modify your app backend by editing the `src/resolvers/index.js` file to define resolver functions. See [Forge resolvers](https://developer.atlassian.com/platform/forge/runtime-reference/custom-ui-resolver/) for documentation on resolver functions.
-
-- Build and deploy your app by running:
+## Develop
 ```
+npm install
 forge deploy
-```
-
-- Install your app in an Atlassian site by running:
-```
 forge install
 ```
 
-- Develop your app by running `forge tunnel` to proxy invocations locally:
-```
-forge tunnel
-```
-
-### Notes
-- Use the `forge deploy` command when you want to persist code changes.
-- Use the `forge install` command when you want to install the app on a new site.
-- Once the app is installed on a site, the site picks up the new app changes you deploy without needing to rerun the install command.
-
-## Support
-
-See [Get help](https://developer.atlassian.com/platform/forge/get-help/) for how to get help and provide feedback.
+## Disclaimer
+LetterSignal summarises what letters say. It is not legal or financial advice. All sample letters are fictional.

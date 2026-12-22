@@ -163,7 +163,7 @@ const App = () => {
       {brief.approval ? (
         <SectionMessage appearance="success" title="Approved">
           <Inline space="space.050" alignBlock="center" shouldWrap>
-            <Text>Approved by</Text><User accountId={brief.approval.by} /><Text>on {brief.approval.at.slice(0, 10)}.</Text>
+            <Text>Approved by</Text><User accountId={brief.approval.by} /><Text>on {new Date(brief.approval.at).toLocaleString()}.</Text>
           </Inline>
           <Text>
             {brief.approval.commented ? 'An internal comment with the brief was added. ' : ''}
