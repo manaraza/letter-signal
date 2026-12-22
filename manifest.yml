@@ -1,0 +1,97 @@
+modules:
+  # Panel shown on every Jira / JSM work item (request). Advisers analyse and approve here.
+  jira:issuePanel:
+    - key: letter-signal-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: LetterSignal
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  # Atlassian-hosted LLM (Claude family). Keeps the app "Runs on Atlassian".
+  llm:
+    - key: letter-signal-llm
+      model:
+        - claude
+
+  # Rovo agent that answers questions from verified briefs only.
+  rovo:agent:
+    - key: letter-signal-agent
+      name: LetterSignal
+      description: Answers questions about deadlines, amounts and required actions in clients' letters, using only verified LetterSignal briefs with exact quotes.
+      prompt: >
+        You are LetterSignal, an assistant for legal and advice caseworkers who use Jira Service Management.
+        You answer questions about the deadlines, payment amounts, required actions and reference numbers found in
+        letters that clients have attached to their requests.
+
+        Rules you must always follow:
+        1. Only use information returned by your actions. Never guess or invent a date, amount or action.
+        2. Always include the exact quote and the verification status for every item you mention.
+        3. If an item's status is not "verified", say clearly that it must be checked against the original letter.
+        4. If a brief is marked "Review incomplete", say so first, and say that some information may be missing.
+        5. If letters disagree, show both values with their quotes and say the caseworker should confirm which is current.
+        6. You do not give legal or financial advice. Point people to the original letter, the sender, or a qualified adviser.
+
+        Use the get-case-brief action when the user asks about one request (for example "what does SUP-12 require?").
+        If the user does not give a request key and you are on a request, use the current one.
+        Use the list-upcoming-deadlines action when the user asks what is due soon across cases.
+      conversationStarters:
+        - What does this client need to do, and by when?
+        - Which deadlines are due in the next 14 days?
+        - Is anything in this brief unverified or incomplete?
+      actions:
+        - get-case-brief
+        - list-upcoming-deadlines
+
+  action:
+    - key: get-case-brief
+      name: Get case brief
+      function: getCaseBrief
+      actionVerb: GET
+      description: >
+        Returns the verified LetterSignal brief for one Jira / JSM request: each deadline, amount, required action and
+        reference number with its exact quote, page, verification status, plus review warnings and conflicts.
+      inputs:
+        issueKey:
+          title: Request key
+          type: string
+          required: false
+          description: The Jira work item key, for example SUP-12. Leave empty to use the current request.
+    - key: list-upcoming-deadlines
+      name: List upcoming deadlines
+      function: listUpcomingDeadlines
+      actionVerb: GET
+      description: >
+        Lists verified deadlines across all analysed requests that fall within the next N days, with quotes.
+      inputs:
+        days:
+          title: Days ahead
+          type: integer
+          required: false
+          description: How many days ahead to look. Defaults to 14.
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: getCaseBrief
+      handler: index.getCaseBrief
+    - key: listUpcomingDeadlines
+      handler: index.listUpcomingDeadlines
+
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app
+
+app:
+  runtime:
+    name: nodejs26.x
+    memoryMB: 1024
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/a48d30e8-62cf-4c67-aaea-0fc32df0698d
