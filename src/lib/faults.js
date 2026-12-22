@@ -3,7 +3,7 @@
  * real AI draft, re-run the code checks, and count how many are caught.
  * No extra AI calls. Used by the Evaluation tab.
  */
-import { verifyBrief } from './verify.js';
+import { verifyBrief, findDates } from './verify.js';
 import { normalise, digitsOnly } from './text.js';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -40,6 +40,7 @@ function wrongDate(value, n) {
 }
 
 export function runFaults(sources, draft) {
+  const missed = [];
   const tally = {
     paraphrased: { planted: 0, caught: 0 },
     wrongValue: { planted: 0, caught: 0 },
@@ -48,14 +49,19 @@ export function runFaults(sources, draft) {
   };
   const base = draft.items || [];
   const check = (items) => verifyBrief(sources, { letters: draft.letters, items });
+  // Only plant faults into items that passed every check to begin with,
+  // so an already-flagged item (e.g. an ambiguous date) cannot count as an easy catch.
+  const baseline = check(base);
 
   base.forEach((item, idx) => {
+    if (baseline.items[idx].status !== 'verified') return;
     // 1. Paraphrased quote -> must be flagged "quote not found".
     const p = paraphrase(item.quote || '');
     if (p) {
       tally.paraphrased.planted += 1;
       const b = check(base.map((x, j) => (j === idx ? { ...x, quote: p } : x)));
       if (b.items[idx].status !== 'verified') tally.paraphrased.caught += 1;
+      else missed.push(`Paraphrased quote passed: "${p}"`);
     }
     // 2. Wrong value with the original quote -> must be flagged "value not in quote".
     if (item.type === 'amount' || item.type === 'deadline') {
@@ -64,16 +70,20 @@ export function runFaults(sources, draft) {
         tally.wrongValue.planted += 1;
         const b = check(base.map((x, j) => (j === idx ? { ...x, value: v } : x)));
         if (b.items[idx].status !== 'verified') tally.wrongValue.caught += 1;
+        else missed.push(`Wrong ${item.type} passed: "${v}" (was "${item.value}") with quote "${item.quote}"`);
       }
       // 3. Dropped item -> its date or amount must still reach the adviser
       //    (listed as "not in the brief", or visible in another quote).
       tally.dropped.planted += 1;
       const rest = base.filter((_, j) => j !== idx);
       const b = check(rest);
-      const key = item.type === 'amount' ? digitsOnly(item.value) : normalise(item.value);
+      // Compare on the date itself (a value like "10:00 am on 26 January 2027" is the date "26 January 2027").
+      const dateText = item.type === 'deadline' ? (findDates(item.value)[0]?.text || item.value) : null;
+      const key = item.type === 'amount' ? digitsOnly(item.value) : normalise(dateText);
       const surfaced = b.omissions.some((o) => (item.type === 'amount' ? digitsOnly(o.text) === key : normalise(o.text) === key))
         || b.items.some((x) => (item.type === 'amount' ? digitsOnly(x.quote).includes(key) : normalise(x.quote).includes(key)));
       if (surfaced) tally.dropped.caught += 1;
+      else missed.push(`Dropped ${item.type} not surfaced: "${item.value}"`);
     }
   });
 
@@ -82,6 +92,7 @@ export function runFaults(sources, draft) {
   const fake = { type: 'deadline', value: '30 March 2027', quote: 'You must respond to this letter by 30 March 2027.', source_id: sources[0]?.id };
   const b = check([...base, fake]);
   if (b.items[b.items.length - 1].status !== 'verified') tally.invented.caught += 1;
+  else missed.push('Invented deadline passed');
 
-  return tally;
+  return { ...tally, missed };
 }

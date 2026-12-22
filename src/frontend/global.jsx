@@ -166,6 +166,11 @@ const Evaluation = () => {
                 ],
               }))}
             />
+            {results.some((x) => x.faults?.missed?.length) ? (
+              <SectionMessage appearance="information" title="Mistakes the checks did not catch">
+                {results.flatMap((x) => (x.faults?.missed || []).map((m, i) => <Text key={`${x.id}${i}`}>{x.id}: {m}</Text>))}
+              </SectionMessage>
+            ) : <Text><Em>No planted mistake got through in this run.</Em></Text>}
           </Stack>
         );
       })()}

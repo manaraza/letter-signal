@@ -139,7 +139,11 @@ export function valueInQuote(item) {
     const vd = findDates(item.value)[0];
     const qd = findDates(item.quote);
     if (vd) {
-      return qd.some((d) => normalise(d.text) === normalise(vd.text) || (vd.iso && d.iso === vd.iso));
+      const dateOk = qd.some((d) => normalise(d.text) === normalise(vd.text) || (vd.iso && d.iso === vd.iso));
+      // Any other numbers in the value (e.g. a time, "10:00 am") must also appear in the quote.
+      const rest = item.value.replace(vd.text, ' ');
+      const extra = rest.match(/\d+/g) || [];
+      return dateOk && extra.every((x) => q.includes(x));
     }
     const nums = (item.value.match(/\d+/g) || []);
     return nums.length > 0 && nums.every((x) => q.includes(x));
