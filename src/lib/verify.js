@@ -205,8 +205,8 @@ export function verifyBrief(sources, draft) {
     for (const page of s.pages) {
       const seen = new Set();
       const candidates = [
-        ...findDates(page.text).map((d) => ({ kind: 'date', ...d })),
-        ...findAmounts(page.text).map((a) => ({ kind: 'amount', ...a })),
+        ...findDates(page.text).map((d) => ({ ...d, pattern: d.kind, kind: 'date' })),
+        ...findAmounts(page.text).map((a) => ({ ...a, kind: 'amount' })),
       ];
       for (const c of candidates) {
         const key = `${c.kind}:${normalise(c.text)}`;

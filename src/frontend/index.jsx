@@ -187,6 +187,7 @@ const App = () => {
         <Em>
           Drafted by {brief.model || 'AI'}; every quote, page, date and amount was checked by code. This brief summarises
           what the letters say. It is not legal or financial advice.
+          {brief.analysedAt ? ` Analysed ${new Date(brief.analysedAt).toLocaleString()} (engine ${brief.engine || 'v2.0'}).` : ''}
         </Em>
       </Text>
     </Stack>
